@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.appcompat.widget.SearchView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
@@ -12,6 +13,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import ru.university.taskcalendar.R
 import ru.university.taskcalendar.TaskCalendarApp
@@ -19,6 +21,7 @@ import ru.university.taskcalendar.databinding.FragmentTaskListBinding
 import ru.university.taskcalendar.ui.AddEditTaskActivity
 import ru.university.taskcalendar.ui.SwipeToDeleteHelper
 import ru.university.taskcalendar.ui.adapter.TaskAdapter
+import ru.university.taskcalendar.ui.viewmodel.TaskSortOrder
 import ru.university.taskcalendar.ui.viewmodel.TaskViewModel
 import ru.university.taskcalendar.ui.viewmodel.TaskViewModelFactory
 
@@ -46,6 +49,13 @@ class TaskListFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        setupRecycler()
+        setupSearch()
+        setupSortChips()
+        observeState()
+    }
+
+    private fun setupRecycler() {
         taskAdapter = TaskAdapter(
             onTaskClick = { task ->
                 startActivity(AddEditTaskActivity.createIntentForEdit(requireContext(), task.id))
@@ -66,13 +76,63 @@ class TaskListFragment : Fragment() {
             }
         }
         ItemTouchHelper(swipeHelper).attachToRecyclerView(binding.recyclerAllTasks)
+    }
 
+    private fun setupSearch() {
+        val currentQuery = viewModel.searchQuery.value
+        if (currentQuery.isNotEmpty()) {
+            binding.searchViewTasks.setQuery(currentQuery, false)
+        }
+
+        binding.searchViewTasks.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+            override fun onQueryTextSubmit(query: String?): Boolean {
+                viewModel.setSearchQuery(query.orEmpty())
+                binding.searchViewTasks.clearFocus()
+                return true
+            }
+
+            override fun onQueryTextChange(newText: String?): Boolean {
+                viewModel.setSearchQuery(newText.orEmpty())
+                return true
+            }
+        })
+    }
+
+    private fun setupSortChips() {
+        when (viewModel.sortOrder.value) {
+            TaskSortOrder.BY_DATE -> binding.chipSortDate.isChecked = true
+            TaskSortOrder.BY_TITLE -> binding.chipSortTitle.isChecked = true
+            TaskSortOrder.INCOMPLETE_FIRST -> binding.chipSortIncomplete.isChecked = true
+        }
+
+        binding.chipGroupSort.setOnCheckedStateChangeListener { _, checkedIds ->
+            val order = when (checkedIds.firstOrNull()) {
+                R.id.chipSortTitle -> TaskSortOrder.BY_TITLE
+                R.id.chipSortIncomplete -> TaskSortOrder.INCOMPLETE_FIRST
+                else -> TaskSortOrder.BY_DATE
+            }
+            viewModel.setSortOrder(order)
+        }
+    }
+
+    private fun observeState() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.allTasks.collect { tasks ->
+                combine(
+                    viewModel.filteredAllTasks,
+                    viewModel.searchQuery
+                ) { tasks, query ->
+                    tasks to query
+                }.collect { (tasks, query) ->
                     taskAdapter.submitList(tasks)
-                    binding.layoutEmptyAll.visibility =
-                        if (tasks.isEmpty()) View.VISIBLE else View.GONE
+                    if (tasks.isEmpty()) {
+                        binding.layoutEmptyAll.visibility = View.VISIBLE
+                        binding.textEmptyAll.setText(
+                            if (query.isBlank()) R.string.empty_all_tasks else R.string.empty_search_tasks
+                        )
+                    } else {
+                        binding.layoutEmptyAll.visibility = View.GONE
+                    }
                 }
             }
         }

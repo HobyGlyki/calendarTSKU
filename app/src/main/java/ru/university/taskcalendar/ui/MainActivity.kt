@@ -37,8 +37,20 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         requestNotificationPermissionIfNeeded()
+        setupToolbar()
         setupBottomNavigation(savedInstanceState == null)
         setupFab()
+    }
+
+    private fun setupToolbar() {
+        binding.toolbar.setOnMenuItemClickListener { item ->
+            if (item.itemId == R.id.action_settings) {
+                SettingsDialogFragment().show(supportFragmentManager, SettingsDialogFragment.TAG)
+                true
+            } else {
+                false
+            }
+        }
     }
 
     private fun requestNotificationPermissionIfNeeded() {
