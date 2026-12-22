@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Календарь задач</string>
+
+    <!-- Нижняя навигация -->
+    <string name="nav_calendar">Календарь</string>
+    <string name="nav_all_tasks">Все задачи</string>
+
+    <!-- Главный экран и меню -->
+    <string name="action_settings">Настройки</string>
+    <string name="fab_add_task">Добавить задачу</string>
+    <string name="btn_today">Сегодня</string>
+    <string name="prev_month">Предыдущий месяц</string>
+    <string name="next_month">Следующий месяц</string>
+
+    <!-- Дни недели -->
+    <string name="day_mon">Пн</string>
+    <string name="day_tue">Вт</string>
+    <string name="day_wed">Ср</string>
+    <string name="day_thu">Чт</string>
+    <string name="day_fri">Пт</string>
+    <string name="day_sat">Сб</string>
+    <string name="day_sun">Вс</string>
+
+    <!-- Экран добавления/редактирования -->
+    <string name="title_add_task">Новая задача</string>
+    <string name="title_edit_task">Редактирование задачи</string>
+    <string name="hint_task_title">Название задачи</string>
+    <string name="hint_task_description">Описание (необязательно)</string>
+    <string name="hint_task_date">Дата</string>
+    <string name="hint_task_time">Время напоминания (необязательно)</string>
+    <string name="btn_clear_time">Убрать время</string>
+    <string name="btn_save">Сохранить</string>
+    <string name="btn_delete">Удалить</string>
+    <string name="btn_cancel">Отмена</string>
+    <string name="error_empty_title">Введите название задачи</string>
+    <string name="error_invalid_date">Выберите корректную дату</string>
+
+    <!-- Диалог удаления -->
+    <string name="dialog_delete_title">Удалить задачу?</string>
+    <string name="dialog_delete_message">Задача «%1$s» будет удалена без возможности восстановления.</string>
+    <string name="toast_task_saved">Задача сохранена</string>
+    <string name="toast_task_deleted">Задача удалена</string>
+
+    <!-- Поиск и сортировка -->
+    <string name="search_hint">Поиск по названию…</string>
+    <string name="sort_by_date">По дате</string>
+    <string name="sort_by_title">По алфавиту</string>
+    <string name="sort_incomplete_first">Сначала невыполненные</string>
+
+    <!-- Пустые состояния -->
+    <string name="empty_day_tasks">На этот день задач нет.\nНажмите «+», чтобы добавить.</string>
+    <string name="empty_all_tasks">Список задач пуст.\nСоздайте первую задачу кнопкой «+».</string>
+    <string name="empty_search_tasks">По вашему запросу задачи не найдены.</string>
+
+    <!-- Настройки и тема -->
+    <string name="settings_title">Настройки оформления</string>
+    <string name="theme_system">Как в системе</string>
+    <string name="theme_light">Светлая тема</string>
+    <string name="theme_dark">Тёмная тема</string>
+
+    <!-- Уведомления -->
+    <string name="notification_channel_name">Напоминания о задачах</string>
+    <string name="notification_channel_desc">Уведомления о запланированных задачах в указанное время</string>
+    <string name="notification_default_text">Запланированная задача на сегодня</string>
+    <string name="task_done_checkbox">Отметить задачу выполненной</string>
+    <string name="tasks_for_date">Задачи на %1$s</string>
+</resources>
