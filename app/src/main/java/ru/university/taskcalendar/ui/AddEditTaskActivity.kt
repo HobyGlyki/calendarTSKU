@@ -28,7 +28,8 @@ class AddEditTaskActivity : AppCompatActivity() {
     private lateinit var binding: ActivityAddEditTaskBinding
 
     private val viewModel: TaskViewModel by viewModels {
-        TaskViewModelFactory((application as TaskCalendarApp).repository)
+        val app = application as TaskCalendarApp
+        TaskViewModelFactory(app.repository, app.alarmScheduler)
     }
 
     private var editingTask: Task? = null

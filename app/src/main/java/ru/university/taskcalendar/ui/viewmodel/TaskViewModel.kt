@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import ru.university.taskcalendar.data.Task
 import ru.university.taskcalendar.data.TaskRepository
+import ru.university.taskcalendar.notification.AlarmScheduler
 import ru.university.taskcalendar.util.DateUtils
 import ru.university.taskcalendar.util.TaskFilterUtils
 import java.time.LocalDate
@@ -22,7 +23,8 @@ import java.time.YearMonth
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TaskViewModel(
-    private val repository: TaskRepository
+    private val repository: TaskRepository,
+    private val alarmScheduler: AlarmScheduler
 ) : ViewModel() {
 
     private val _selectedDate = MutableStateFlow(LocalDate.now())
@@ -95,19 +97,23 @@ class TaskViewModel(
     fun addTask(task: Task, onSaved: ((Task) -> Unit)? = null) {
         viewModelScope.launch {
             val newId = repository.insertTask(task)
-            onSaved?.invoke(task.copy(id = newId))
+            val savedTask = task.copy(id = newId)
+            alarmScheduler.schedule(savedTask)
+            onSaved?.invoke(savedTask)
         }
     }
 
     fun updateTask(task: Task, onSaved: (() -> Unit)? = null) {
         viewModelScope.launch {
             repository.updateTask(task)
+            alarmScheduler.schedule(task)
             onSaved?.invoke()
         }
     }
 
     fun deleteTask(task: Task, onDeleted: (() -> Unit)? = null) {
         viewModelScope.launch {
+            alarmScheduler.cancel(task.id)
             repository.deleteTask(task)
             onDeleted?.invoke()
         }
@@ -115,19 +121,22 @@ class TaskViewModel(
 
     fun toggleTaskDone(task: Task, isDone: Boolean) {
         viewModelScope.launch {
-            repository.updateTask(task.copy(isDone = isDone))
+            val updated = task.copy(isDone = isDone)
+            repository.updateTask(updated)
+            alarmScheduler.schedule(updated)
         }
     }
 }
 
 class TaskViewModelFactory(
-    private val repository: TaskRepository
+    private val repository: TaskRepository,
+    private val alarmScheduler: AlarmScheduler
 ) : ViewModelProvider.Factory {
 
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(TaskViewModel::class.java)) {
-            return TaskViewModel(repository) as T
+            return TaskViewModel(repository, alarmScheduler) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
     }

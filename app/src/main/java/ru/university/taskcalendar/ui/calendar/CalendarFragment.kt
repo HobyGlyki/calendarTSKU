@@ -32,7 +32,8 @@ class CalendarFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val viewModel: TaskViewModel by activityViewModels {
-        TaskViewModelFactory((requireActivity().application as TaskCalendarApp).repository)
+        val app = requireActivity().application as TaskCalendarApp
+        TaskViewModelFactory(app.repository, app.alarmScheduler)
     }
 
     private lateinit var calendarAdapter: CalendarAdapter
