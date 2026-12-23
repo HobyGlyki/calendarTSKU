@@ -109,7 +109,7 @@ class AddEditTaskActivity : AppCompatActivity() {
     }
 
     private fun showTimePicker() {
-        val current = DateUtils.parseTime(selectedTime) ?: LocalTime.now().plusMinutes(5)
+        val current = DateUtils.parseTime(selectedTime) ?: LocalTime.now().plusMinutes(15)
         TimePickerDialog(
             this,
             { _, hourOfDay, minute ->

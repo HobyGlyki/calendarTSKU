@@ -49,7 +49,7 @@
     <string name="sort_incomplete_first">Сначала невыполненные</string>
 
     <!-- Пустые состояния -->
-    <string name="empty_day_tasks">На этот день задач нет.\nНажмите «+», чтобы добавить.</string>
+    <string name="empty_day_tasks">На этот день нет задач.\nНажмите «+», чтобы добавить.</string>
     <string name="empty_all_tasks">Список задач пуст.\nСоздайте первую задачу кнопкой «+».</string>
     <string name="empty_search_tasks">По вашему запросу задачи не найдены.</string>
 
